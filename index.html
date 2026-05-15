@@ -1,0 +1,2096 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <title>Gamified Study | Study Timer for Students</title>
+
+        <meta
+            name="description"
+            content="Gamified Study is a free online study timer and productivity web app for students."
+        />
+        <meta
+            name="keywords"
+            content="study timer, focus app, pomodoro timer, student productivity, gamified study"
+        />
+        <meta name="author" content="Maan Bahadur" />
+        <meta name="robots" content="index, follow" />
+
+        <!-- Open Graph (helps Google & social platforms) -->
+        <meta property="og:title" content="Gamified Study" />
+        <meta
+            property="og:description"
+            content="A gamified study and focus tracker for students."
+        />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://gamifiedstudy.ct.ws/" />
+
+        <style>
+            :root {
+                --bg: #0f172a;
+                --panel: #111827;
+                --muted: #334155;
+                --text: #e5e7eb;
+                --accent: #22c55e;
+                --accent-2: #3b82f6;
+                --warn: #f59e0b;
+                --danger: #ef4444;
+                --card: #0b1220;
+                --transition: all 0.3s ease;
+            }
+
+            /* Default Dark Theme */
+            .theme-default {
+                --bg: #0f172a;
+                --panel: #111827;
+                --muted: #334155;
+                --text: #e5e7eb;
+                --accent: #22c55e;
+                --accent-2: #3b82f6;
+                --warn: #f59e0b;
+                --danger: #ef4444;
+                --card: #0b1220;
+            }
+
+            /* Light Theme */
+            .light-theme {
+                --bg: #f3f4f6;
+                --panel: #ffffff;
+                --muted: #d1d5db;
+                --text: #1f2937;
+                --card: #f9fafb;
+            }
+
+            /* Blue Theme */
+            .theme-blue {
+                --bg: #0d1b2a;
+                --panel: #1b263b;
+                --muted: #415a77;
+                --text: #e0e1dd;
+                --accent: #3b82f6;
+                --accent-2: #60a5fa;
+                --card: #0f172a;
+            }
+
+            /* Red Theme */
+            .theme-red {
+                --bg: #2a0d0d;
+                --panel: #3b1b1b;
+                --muted: #774141;
+                --text: #f5eaea;
+                --accent: #ef4444;
+                --accent-2: #f87171;
+                --card: #1a0b0b;
+            }
+
+            /* Purple Theme */
+            .theme-purple {
+                --bg: #1b103b;
+                --panel: #2d1f4d;
+                --muted: #6d4a8e;
+                --text: #f3e8ff;
+                --accent: #8b5cf6;
+                --accent-2: #a78bfa;
+                --card: #241033;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                font-family:
+                    system-ui,
+                    -apple-system,
+                    Segoe UI,
+                    Roboto,
+                    Ubuntu,
+                    "Helvetica Neue",
+                    Arial,
+                    "Noto Sans",
+                    sans-serif;
+                background: var(--bg) no-repeat center center fixed;
+                background-size: cover;
+                color: var(--text);
+                transition: var(--transition);
+                overflow: hidden; /* Prevent scrolling between pages */
+            }
+
+            /* Page containers */
+            .page-container {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                transition:
+                    opacity 0.3s ease,
+                    transform 0.4s ease;
+            }
+
+            .login-page {
+                z-index: 10;
+                opacity: 1;
+                transform: translateX(0);
+            }
+
+            .app-page {
+                z-index: 5;
+                opacity: 0;
+                transform: translateX(20px);
+                overflow-y: auto;
+                height: 100%;
+            }
+
+            .app-page.active {
+                opacity: 1;
+                transform: translateX(0);
+                z-index: 10;
+            }
+
+            .login-page.hidden {
+                opacity: 0;
+                transform: translateX(-20px);
+                z-index: 5;
+                pointer-events: none;
+            }
+
+            /* Rest of the CSS remains the same but with adjustments for the new structure */
+            .container {
+                max-width: 1100px;
+                margin: 0 auto;
+                padding: 24px;
+            }
+            header {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 12px;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 16px;
+            }
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+            .brand h1 {
+                margin: 0;
+                font-size: 1.4rem;
+                font-weight: 800;
+                letter-spacing: 0.3px;
+            }
+            /* Updated pill styling for better visibility */
+            .app-title-pill {
+                background: linear-gradient(135deg, var(--accent), var(--accent-2));
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                border-radius: 999px;
+                padding: 10px 18px;
+                display: flex;
+                gap: 12px;
+                align-items: center;
+                color: white;
+                font-weight: 600;
+                font-size: 1.1rem;
+                box-shadow: 0 4px 15px rgba(34, 197, 94, 0.2);
+                transition: var(--transition);
+            }
+            .app-title-pill:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(34, 197, 94, 0.3);
+            }
+            .grid {
+                display: grid;
+                grid-template-columns: repeat(12, 1fr);
+                gap: 16px;
+            }
+            .card {
+                grid-column: span 12;
+                background:
+                    radial-gradient(
+                        1200px 600px at 100% 0%,
+                        rgba(34, 197, 94, 0.12),
+                        transparent
+                    ),
+                    linear-gradient(
+                        180deg,
+                        rgba(255, 255, 255, 0.02),
+                        rgba(255, 255, 255, 0)
+                    );
+                border: 1px solid #1f2937;
+                border-radius: 16px;
+                padding: 16px;
+                transition: var(--transition);
+                animation: fadeIn 0.5s ease-out;
+            }
+            @media (min-width: 900px) {
+                .card.span-4 {
+                    grid-column: span 4;
+                }
+                .card.span-8 {
+                    grid-column: span 8;
+                }
+                .card.span-6 {
+                    grid-column: span 6;
+                }
+                .card.span-12 {
+                    grid-column: span 12;
+                }
+            }
+            h2 {
+                margin: 0 0 10px 0;
+                font-size: 1.05rem;
+            }
+            .row {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+                align-items: center;
+            }
+            button,
+            select,
+            input[type="number"],
+            input[type="text"],
+            input[type="date"],
+            input[type="password"],
+            input[type="file"] {
+                background: #0b1220;
+                border: 1px solid #273244;
+                color: var(--text);
+                padding: 10px 12px;
+                border-radius: 10px;
+                transition: var(--transition);
+            }
+            button {
+                cursor: pointer;
+                transition:
+                    transform 0.04s ease,
+                    background 0.2s ease;
+            }
+            button:hover {
+                transform: translateY(-1px);
+            }
+            .btn {
+                background: #111827;
+            }
+            .btn.primary {
+                background: linear-gradient(180deg, #1d4ed8, #1e40af);
+                border-color: #1e3a8a;
+            }
+            .btn.success {
+                background: linear-gradient(180deg, #22c55e, #16a34a);
+                border-color: #14532d;
+            }
+            .btn.warn {
+                background: linear-gradient(180deg, #f59e0b, #d97706);
+                border-color: #92400e;
+            }
+            .btn.danger {
+                background: linear-gradient(180deg, #ef4444, #b91c1c);
+                border-color: #7f1d1d;
+            }
+            .stat {
+                display: flex;
+                flex-direction: column;
+                background: var(--card);
+                border: 1px solid #1f2937;
+                border-radius: 14px;
+                padding: 12px;
+                min-width: 130px;
+                transition: var(--transition);
+            }
+            .stat b {
+                font-size: 1.2rem;
+            }
+            .progress {
+                height: 12px;
+                background: #0b1220;
+                border: 1px solid #273244;
+                border-radius: 999px;
+                overflow: hidden;
+            }
+            .progress > span {
+                display: block;
+                height: 100%;
+                background: linear-gradient(
+                    90deg,
+                    var(--accent),
+                    var(--accent-2)
+                );
+                width: 0%;
+                transition: width 0.5s ease;
+            }
+            .subject-tag {
+                padding: 4px 8px;
+                border-radius: 999px;
+                border: 1px solid #273244;
+                background: #0b1220;
+                font-size: 0.8rem;
+                transition: var(--transition);
+            }
+            .task {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 10px;
+                border: 1px solid #223047;
+                background: #0b1220;
+                border-radius: 12px;
+                transition: var(--transition);
+                animation: slideIn 0.3s ease-out;
+            }
+            .task input[type="checkbox"] {
+                width: 18px;
+                height: 18px;
+            }
+            .list {
+                display: grid;
+                gap: 10px;
+            }
+            .muted {
+                color: #9ca3af;
+            }
+            .kpis {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+            .divider {
+                height: 1px;
+                background: #1f2937;
+                margin: 12px 0;
+            }
+            .badge {
+                border: 1px dashed #2b3a54;
+                background: #0b1220;
+                padding: 8px 10px;
+                border-radius: 12px;
+                transition: var(--transition);
+                animation: popIn 0.4s ease-out;
+            }
+            .grid-2 {
+                display: grid;
+                gap: 10px;
+            }
+            @media (min-width: 700px) {
+                .grid-2 {
+                    grid-template-columns: 1fr 1fr;
+                }
+            }
+            .footer {
+                opacity: 0.8;
+                font-size: 0.9rem;
+                margin-top: 10px;
+            }
+            .right {
+                margin-left: auto;
+            }
+            .tiny {
+                font-size: 0.8rem;
+            }
+            .xp {
+                color: #86efac;
+                font-weight: 700;
+            }
+            .danger-text {
+                color: var(--danger);
+            }
+
+            /* Animations */
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            @keyframes slideIn {
+                from {
+                    opacity: 0;
+                    transform: translateX(-10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+            }
+
+            @keyframes popIn {
+                0% {
+                    opacity: 0;
+                    transform: scale(0.8);
+                }
+                70% {
+                    transform: scale(1.05);
+                }
+                100% {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+            }
+
+            @keyframes pulse {
+                0% {
+                    transform: scale(1);
+                }
+                50% {
+                    transform: scale(1.05);
+                }
+                100% {
+                    transform: scale(1);
+                }
+            }
+
+            .pulse {
+                animation: pulse 2s infinite;
+            }
+
+            /* Deep Focus Mode */
+            #deepFocusOverlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: var(--bg);
+                z-index: 1000;
+                display: none;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                padding: 20px;
+            }
+
+            .deep-focus-timer {
+                font-size: 4rem;
+                margin-bottom: 20px;
+                text-align: center;
+                animation: pulse 2s infinite;
+            }
+
+            .deep-focus-task {
+                background: var(--card);
+                padding: 15px;
+                border-radius: 12px;
+                margin-bottom: 20px;
+                max-width: 500px;
+                width: 100%;
+                text-align: center;
+            }
+
+            .deep-focus-controls {
+                display: flex;
+                gap: 10px;
+            }
+
+            /* Improved visual elements */
+            .card-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 15px;
+            }
+            .card-actions {
+                display: flex;
+                gap: 8px;
+            }
+            .glow {
+                box-shadow: 0 0 15px rgba(34, 197, 94, 0.2);
+            }
+            .task:hover,
+            .badge:hover,
+            .stat:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            }
+
+            /* Level up animation */
+            .level-up {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.8);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 2000;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.5s ease;
+            }
+
+            .level-up-content {
+                background: var(--panel);
+                padding: 30px;
+                border-radius: 16px;
+                text-align: center;
+                transform: scale(0.8);
+                transition: transform 0.5s ease;
+            }
+
+            .level-up.show {
+                opacity: 1;
+                pointer-events: all;
+            }
+
+            .level-up.show .level-up-content {
+                transform: scale(1);
+            }
+
+            /* Enhanced Login Screen */
+            #loginScreen {
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+                padding: 20px;
+            }
+
+            .login-card {
+                background: rgba(17, 24, 39, 0.8);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(55, 65, 81, 0.5);
+                border-radius: 20px;
+                padding: 30px;
+                width: 100%;
+                max-width: 450px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                animation: fadeIn 0.8s ease-out;
+            }
+
+            .login-header {
+                text-align: center;
+                margin-bottom: 25px;
+            }
+
+            .login-header h2 {
+                font-size: 1.8rem;
+                margin-bottom: 5px;
+                background: linear-gradient(to right, #22c55e, #3b82f6);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+
+            .login-header p {
+                color: #9ca3af;
+                margin: 0;
+            }
+
+            .login-input {
+                width: 100%;
+                padding: 12px 16px;
+                margin-bottom: 15px;
+                border: 1px solid #374151;
+                border-radius: 12px;
+                background: rgba(11, 18, 32, 0.6);
+                color: var(--text);
+                transition: var(--transition);
+            }
+
+            .login-input:focus {
+                outline: none;
+                border-color: #3b82f6;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+            }
+
+            .login-btn {
+                width: 100%;
+                padding: 12px;
+                border-radius: 12px;
+                background: linear-gradient(135deg, #22c55e, #16a34a);
+                border: none;
+                color: white;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.3s ease;
+            }
+
+            .login-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(34, 197, 94, 0.4);
+            }
+
+            .login-footer {
+                text-align: center;
+                margin-top: 20px;
+                font-size: 0.85rem;
+                color: #9ca3af;
+            }
+
+            /* Guest button styling */
+            .guest-btn {
+                background: linear-gradient(
+                    135deg,
+                    #3b82f6,
+                    #2563eb
+                ) !important;
+                margin-top: 10px;
+            }
+
+            .guest-btn:hover {
+                box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4) !important;
+            }
+
+            .login-divider {
+                display: flex;
+                align-items: center;
+                margin: 15px 0;
+                color: #9ca3af;
+            }
+
+            .login-divider::before,
+            .login-divider::after {
+                content: "";
+                flex: 1;
+                border-bottom: 1px solid #374151;
+            }
+
+            .login-divider span {
+                padding: 0 10px;
+                font-size: 0.9rem;
+            }
+
+            /* Enhanced Timer */
+            .timer-container {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                margin: 15px 0;
+            }
+
+            .circular-timer {
+                position: relative;
+                width: 200px;
+                height: 200px;
+                margin-bottom: 20px;
+            }
+
+            .timer-background {
+                width: 100%;
+                height: 100%;
+                border-radius: 50%;
+                background: conic-gradient(
+                    #22c55e var(--progress, 0%),
+                    #0b1220 0deg
+                );
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+            }
+
+            .timer-inner {
+                position: absolute;
+                width: 170px;
+                height: 170px;
+                background: var(--card);
+                border-radius: 50%;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                flex-direction: column;
+            }
+
+            .timer-display {
+                font-size: 2.5rem;
+                font-weight: 700;
+                color: #22c55e;
+            }
+
+            .timer-status {
+                font-size: 0.8rem;
+                color: #9ca3af;
+            }
+
+            /* Motivational Quotes */
+            .quote-container {
+                background: linear-gradient(
+                    135deg,
+                    rgba(34, 197, 94, 0.1),
+                    rgba(59, 130, 246, 0.1)
+                );
+                border-radius: 12px;
+                padding: 15px;
+                margin: 15px 0;
+                border-left: 4px solid #22c55e;
+            }
+
+            .quote-text {
+                font-style: italic;
+                margin: 0 0 10px 0;
+                font-size: 1rem;
+                line-height: 1.5;
+            }
+
+            .quote-author {
+                text-align: right;
+                font-size: 0.85rem;
+                color: #9ca3af;
+                margin: 0;
+            }
+
+            /* PDF Viewer */
+            .pdf-viewer {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                width: 90%;
+                height: 90%;
+                background: var(--panel);
+                border: 1px solid #1f2937;
+                border-radius: 16px;
+                z-index: 2000;
+                display: none;
+                flex-direction: column;
+                overflow: hidden;
+            }
+
+            .pdf-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 15px;
+                background: var(--card);
+                border-bottom: 1px solid #1f2937;
+            }
+
+            .pdf-container {
+                flex: 1;
+                padding: 20px;
+                overflow: auto;
+            }
+
+            .pdf-timer {
+                position: absolute;
+                top: 15px;
+                right: 70px;
+                background: rgba(0, 0, 0, 0.7);
+                padding: 8px 12px;
+                border-radius: 20px;
+                font-size: 0.9rem;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            /* Real-time clock */
+            .real-time-clock {
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: rgba(17, 24, 39, 0.8);
+                border: 1px solid #1f2937;
+                padding: 10px 15px;
+                border-radius: 10px;
+                font-size: 0.9rem;
+                z-index: 100;
+                backdrop-filter: blur(5px);
+            }
+
+            /* Scroll to top button */
+            .scroll-top {
+                position: fixed;
+                bottom: 70px;
+                right: 20px;
+                background: var(--accent);
+                color: white;
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                z-index: 100;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+                transition: var(--transition);
+            }
+
+            .scroll-top:hover {
+                transform: translateY(-3px);
+            }
+
+            /* Updated Logo styling */
+            .app-logo {
+                font-size: 1.5rem;
+                background: linear-gradient(135deg, #22c55e, #3b82f6);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                filter: drop-shadow(0 0 5px rgba(34, 197, 94, 0.5));
+            }
+
+            /* New Task Animation */
+            @keyframes taskComplete {
+                0% {
+                    transform: scale(1);
+                }
+                50% {
+                    transform: scale(1.05);
+                    box-shadow: 0 0 15px rgba(34, 197, 94, 0.5);
+                }
+                100% {
+                    transform: scale(1);
+                }
+            }
+
+            .task-complete {
+                animation: taskComplete 0.5s ease;
+            }
+
+            /* Streak Animation */
+            .streak-fire {
+                display: inline-block;
+                animation: pulse 1s infinite;
+                color: #f59e0b;
+            }
+
+            /* Daily Goal Tracker */
+            .goal-tracker {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin-bottom: 15px;
+            }
+
+            .goal-input {
+                width: 60px;
+                text-align: center;
+            }
+
+            /* Notes Section */
+            .notes-container {
+                margin-top: 15px;
+            }
+
+            .notes-textarea {
+                width: 100%;
+                min-height: 120px;
+                background: var(--card);
+                border: 1px solid #273244;
+                border-radius: 10px;
+                padding: 12px;
+                color: var(--text);
+                resize: vertical;
+                margin-bottom: 10px;
+            }
+
+            /* Sound Toggle */
+            .sound-toggle {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-top: 10px;
+            }
+
+            /* Task Priority Colors */
+            .priority-high {
+                border-left: 4px solid #ef4444;
+            }
+            .priority-medium {
+                border-left: 4px solid #f59e0b;
+            }
+            .priority-low {
+                border-left: 4px solid #22c55e;
+            }
+
+            /* Category Colors */
+            .category-work {
+                border-left: 4px solid #3b82f6;
+            }
+            .category-study {
+                border-left: 4px solid #8b5cf6;
+            }
+            .category-personal {
+                border-left: 4px solid #ec4899;
+            }
+            .category-health {
+                border-left: 4px solid #10b981;
+            }
+            .category-other {
+                border-left: 4px solid #6b7280;
+            }
+
+            /* Three-dot menu */
+            .dropdown {
+                position: relative;
+                display: inline-block;
+            }
+
+            .dropdown-content {
+                display: none;
+                position: absolute;
+                right: 0;
+                background-color: var(--panel);
+                min-width: 200px;
+                box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+                z-index: 1;
+                border-radius: 10px;
+                overflow: hidden;
+                border: 1px solid #1f2937;
+            }
+
+            .dropdown-content a {
+                color: var(--text);
+                padding: 12px 16px;
+                text-decoration: none;
+                display: block;
+                transition: background-color 0.3s;
+            }
+
+            .dropdown-content a:hover {
+                background-color: rgba(255, 255, 255, 0.05);
+            }
+
+            .dropdown:hover .dropdown-content {
+                display: block;
+            }
+
+            /* Theme switcher */
+            .theme-switcher {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-left: 10px;
+            }
+
+            .theme-btn {
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                border: 1px solid #1f2937;
+                background: var(--card);
+            }
+        </style>
+    </head>
+    <body>
+        <!-- Login Page -->
+        <div id="loginPage" class="page-container login-page">
+            <div id="loginScreen" class="container">
+                <div class="login-card">
+                    <div class="login-header">
+                        <!-- Changed logo and name here -->
+                        <h2><span class="app-logo">🎮</span> Gamified Study</h2>
+                        <p>Your gamified study companion</p>
+                    </div>
+                    <div>
+                        <input
+                            id="username"
+                            class="login-input"
+                            type="text"
+                            placeholder="Username"
+                        />
+                        <input
+                            id="password"
+                            class="login-input"
+                            type="password"
+                            placeholder="Password"
+                        />
+                        <button id="loginBtn" class="login-btn">
+                            Login / Register
+                        </button>
+
+                        <div class="login-divider">
+                            <span>or</span>
+                        </div>
+
+                        <button id="guestBtn" class="login-btn guest-btn">
+                            Continue as Guest
+                        </button>
+                    </div>
+                    <div class="login-footer">
+                        <p>Data is stored locally in your browser</p>
+                        <p>
+                            "The future depends on what you do today." - Gandhi
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main App Page -->
+        <div id="appPage" class="page-container app-page">
+            <div id="app" class="container">
+                <header>
+                    <div class="brand">
+                        <!-- Changed here: Updated styling and name -->
+                        <span class="app-title-pill">
+                            <span class="app-logo">🎮</span> Gamified Study
+                        </span>
+                        <h1>Study Tracker & Timer</h1>
+                    </div>
+                    <div class="row">
+                        <div class="stat">
+                            <span>Level</span><b id="level">1</b
+                            ><span class="tiny muted"
+                                >XP to next:
+                                <span id="xpToNext">100</span></span
+                            >
+                        </div>
+                        <div class="stat">
+                            <span>Total XP</span><b id="xp">0</b
+                            ><span class="tiny muted">Progress</span>
+                            <div class="progress"><span id="xpBar"></span></div>
+                        </div>
+                        <div class="stat">
+                            <span>Streak</span><b id="streak">0</b
+                            ><span class="tiny muted"
+                                >days
+                                <span
+                                    class="streak-fire"
+                                    id="streakFire"
+                                    style="display: none"
+                                    >🔥</span
+                                ></span
+                            >
+                        </div>
+                        <div class="stat">
+                            <span>Focused Today</span><b id="todayMin">0</b
+                            ><span class="tiny muted">minutes</span>
+                        </div>
+
+                        <!-- Theme switcher -->
+                        <div class="theme-switcher">
+                            <button id="themeToggle" class="theme-btn">
+                                🌙
+                            </button>
+                        </div>
+
+                        <!-- Three-dot menu -->
+                        <div class="dropdown">
+                            <button class="btn">•••</button>
+                            <div class="dropdown-content">
+                                <a href="#" id="openPdfBtn">Open PDF Notes</a>
+                                <a href="#" id="exportBtn">Export Backup</a>
+                                <a href="#" id="importBtn">Import Backup</a>
+                                <div class="divider"></div>
+                                <a
+                                    href="#"
+                                    class="theme-option"
+                                    data-theme="default"
+                                    >Default Theme</a
+                                >
+                                <a
+                                    href="#"
+                                    class="theme-option"
+                                    data-theme="blue"
+                                    >Blue Theme</a
+                                >
+                                <a
+                                    href="#"
+                                    class="theme-option"
+                                    data-theme="purple"
+                                    >Purple Theme</a
+                                >
+                                <a
+                                    href="#"
+                                    class="theme-option"
+                                    data-theme="red"
+                                    >Red Theme</a
+                                >
+                                <div class="divider"></div>
+                                <a href="#" id="clearBtn" class="danger-text"
+                                    >Reset All</a
+                                >
+                            </div>
+                        </div>
+
+                        <button id="logoutBtn" class="btn danger">
+                            Logout
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Motivational Quote -->
+                <div class="quote-container" id="quoteContainer">
+                    <p class="quote-text" id="quoteText">
+                        "The secret of getting ahead is getting started."
+                    </p>
+                    <p class="quote-author" id="quoteAuthor">- Mark Twain</p>
+                </div>
+
+                <section class="grid">
+                    <div class="card span-8">
+                        <div class="card-header">
+                            <h2>⏱️ Study Timer</h2>
+                            <button id="deepFocusBtn" class="btn primary">
+                                Enter Deep Focus
+                            </button>
+                        </div>
+
+                        <!-- Daily Goal Tracker -->
+                        <div class="goal-tracker">
+                            <span>Daily Goal:</span>
+                            <input
+                                id="dailyGoal"
+                                type="number"
+                                class="goal-input"
+                                min="1"
+                                value="60"
+                            />
+                            <span>minutes</span>
+                            <div
+                                class="progress"
+                                style="flex: 1; max-width: 200px"
+                            >
+                                <span id="goalProgress"></span>
+                            </div>
+                            <span id="goalPercent">0%</span>
+                        </div>
+
+                        <div class="row" style="gap: 8px; flex-wrap: wrap">
+                            <button class="btn" data-preset="25">
+                                Pomodoro 25
+                            </button>
+                            <button class="btn" data-preset="45">45 min</button>
+                            <button class="btn" data-preset="60">60 min</button>
+                            <button class="btn" data-preset="90">
+                                Deep 90
+                            </button>
+                            <span class="pill"
+                                >Custom:
+                                <input
+                                    id="customMin"
+                                    type="number"
+                                    min="1"
+                                    value="30"
+                                    style="width: 80px; margin-left: 6px"
+                                />
+                                <button id="setCustom" class="btn">
+                                    Set
+                                </button></span
+                            >
+                            <span class="pill"
+                                >Auto-add XP on finish
+                                <input id="autoXP" type="checkbox" checked
+                            /></span>
+                        </div>
+
+                        <!-- Enhanced Timer Display -->
+                        <div class="timer-container">
+                            <div class="circular-timer">
+                                <div class="timer-background" id="timerCircle">
+                                    <div class="timer-inner">
+                                        <div id="timer" class="timer-display">
+                                            00:00
+                                        </div>
+                                        <div
+                                            id="timerState"
+                                            class="timer-status"
+                                        >
+                                            Ready
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <button id="start" class="btn success">
+                                    Start
+                                </button>
+                                <button id="pause" class="btn warn">
+                                    Pause
+                                </button>
+                                <button id="reset" class="btn danger">
+                                    Reset
+                                </button>
+                            </div>
+                            <div class="right tiny muted">
+                                Completed sessions today: <b id="sessions">0</b>
+                            </div>
+
+                            <!-- Sound Toggle -->
+                            <div class="sound-toggle">
+                                <input
+                                    type="checkbox"
+                                    id="soundToggle"
+                                    checked
+                                />
+                                <label for="soundToggle"
+                                    >Enable timer sounds</label
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card span-4">
+                        <h2>🏆 Achievements</h2>
+                        <div id="badges" class="list"></div>
+                        <div class="divider"></div>
+                        <h3>Add Custom Achievement</h3>
+                        <div class="row">
+                            <input
+                                id="achText"
+                                type="text"
+                                placeholder="e.g., Finish 3 chapters"
+                            />
+                            <button id="addAchBtn" class="btn primary">
+                                Add
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card span-12">
+                        <h2>📝 Tasks & Checkpoints</h2>
+                        <div class="row" style="gap: 8px; margin-bottom: 8px">
+                            <select id="subject">
+                                <option>Physics</option>
+                                <option>Math</option>
+                                <option>Chemistry</option>
+                                <option>Computer</option>
+                                <option>Biology</option>
+                                <option>English</option>
+                                <option>History</option>
+                                <option>Geography</option>
+                            </select>
+
+                            <select id="taskCategory">
+                                <option value="category-work">Work</option>
+                                <option value="category-study">Study</option>
+                                <option value="category-personal">
+                                    Personal
+                                </option>
+                                <option value="category-health">Health</option>
+                                <option value="category-other">Other</option>
+                            </select>
+
+                            <select id="taskPriority">
+                                <option value="priority-low">Low</option>
+                                <option value="priority-medium" selected>
+                                    Medium
+                                </option>
+                                <option value="priority-high">High</option>
+                            </select>
+
+                            <input
+                                id="taskText"
+                                type="text"
+                                placeholder="Task description"
+                                style="flex: 1"
+                            />
+                            <input
+                                id="taskXP"
+                                type="number"
+                                min="1"
+                                value="10"
+                                style="width: 90px"
+                            />
+                            <button id="addTask" class="btn primary">
+                                Add Task
+                            </button>
+                        </div>
+                        <div id="taskList" class="list"></div>
+                    </div>
+
+                    <div class="card span-6">
+                        <h2>📔 Study Notes</h2>
+                        <div class="notes-container">
+                            <textarea
+                                id="notesArea"
+                                class="notes-textarea"
+                                placeholder="Record your study notes, ideas, or reflections here..."
+                            ></textarea>
+                            <button id="saveNotes" class="btn primary">
+                                Save Notes
+                            </button>
+                            <span
+                                id="notesSaved"
+                                class="muted tiny"
+                                style="margin-left: 10px"
+                            ></span>
+                        </div>
+
+                        <!-- PDF Button -->
+                        <div style="margin-top: 15px">
+                            <button id="showPdfBtn" class="btn">
+                                Open PDF Notes
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card span-6">
+                        <h2>🎨 Customization</h2>
+                        <div class="row">
+                            <label>Background image:</label>
+                            <input type="file" id="bgUpload" accept="image/*" />
+                        </div>
+                        <div class="divider"></div>
+                        <button id="showPdfBtn2" class="btn">
+                            Open PDF Notes
+                        </button>
+                    </div>
+                </section>
+
+                <footer class="footer">
+                    Made for your study plan. Keep leveling up 💪
+                </footer>
+            </div>
+
+            <!-- Deep Focus Overlay -->
+            <div id="deepFocusOverlay">
+                <div class="deep-focus-timer" id="deepFocusTimer">00:00</div>
+                <div class="deep-focus-task" id="deepFocusTask">
+                    <h3>Current Task</h3>
+                    <p id="deepFocusTaskText">No active task selected</p>
+                </div>
+                <div class="deep-focus-controls">
+                    <button id="deepFocusExit" class="btn danger">
+                        Exit Deep Focus
+                    </button>
+                </div>
+            </div>
+
+            <!-- Level Up Animation -->
+            <div class="level-up" id="levelUp">
+                <div class="level-up-content">
+                    <h2 style="font-size: 2.5rem; margin: 0 0 10px 0">
+                        🎉 Level Up!
+                    </h2>
+                    <p style="font-size: 1.2rem">
+                        You've reached level <span id="levelUpNumber">1</span>!
+                    </p>
+                    <button
+                        id="levelUpClose"
+                        class="btn success"
+                        style="margin-top: 15px"
+                    >
+                        Continue
+                    </button>
+                </div>
+            </div>
+
+            <!-- PDF Viewer -->
+            <div class="pdf-viewer" id="pdfViewer">
+                <div class="pdf-header">
+                    <h3 id="pdfTitle">PDF Notes</h3>
+                    <div class="row">
+                        <div class="pdf-timer" id="pdfTimer">00:00</div>
+                        <button id="closePdf" class="btn danger">Close</button>
+                    </div>
+                </div>
+                <div class="pdf-container" id="pdfContainer">
+                    <iframe
+                        id="pdfFrame"
+                        width="100%"
+                        height="100%"
+                        style="border: none; min-height: 500px"
+                        src="about:blank"
+                    ></iframe>
+                </div>
+            </div>
+
+            <!-- Real-time clock -->
+            <div class="real-time-clock" id="realTimeClock">00:00:00</div>
+        </div>
+
+        <input
+            id="importFile"
+            type="file"
+            accept="application/json"
+            style="display: none"
+        />
+        <input id="pdfUpload" type="file" accept=".pdf" style="display: none" />
+
+        <script>
+            const $ = (q) => document.querySelector(q);
+            const $$ = (q) => document.querySelectorAll(q);
+
+            // Motivational quotes array
+            const motivationalQuotes = [
+                {
+                    text: "The secret of getting ahead is getting started.",
+                    author: "Mark Twain",
+                },
+                {
+                    text: "Don't let yesterday take up too much of today.",
+                    author: "Will Rogers",
+                },
+                {
+                    text: "You learn more from failure than from success. Don't let it stop you. Failure builds character.",
+                    author: "Unknown",
+                },
+                {
+                    text: "It's not whether you get knocked down, it's whether you get up.",
+                    author: "Vince Lombardi",
+                },
+                {
+                    text: "If you are working on something that you really care about, you don't have to be pushed. The vision pulls you.",
+                    author: "Steve Jobs",
+                },
+                {
+                    text: "People who are crazy enough to think they can change the world, are the ones who do.",
+                    author: "Rob Siltanen",
+                },
+                {
+                    text: "Failure will never overtake me if my determination to succeed is strong enough.",
+                    author: "Og Mandino",
+                },
+                {
+                    text: "We may encounter many defeats but we must not be defeated.",
+                    author: "Maya Angelou",
+                },
+                {
+                    text: "The only limit to our realization of tomorrow will be our doubts of today.",
+                    author: "Franklin D. Roosevelt",
+                },
+                {
+                    text: "Creativity is intelligence having fun.",
+                    author: "Albert Einstein",
+                },
+                {
+                    text: "The harder you work for something, the greater you'll feel when you achieve it.",
+                    author: "Unknown",
+                },
+                {
+                    text: "Every accomplishment starts with the decision to try.",
+                    author: "John F. Kennedy",
+                },
+            ];
+
+            let currentUser = null;
+            let state = {};
+            const defaultState = {
+                totalXP: 0,
+                level: 1,
+                streak: 0,
+                lastActionDate: null,
+                tasks: [],
+                todayMinutes: 0,
+                sessionsToday: 0,
+                achievements: {},
+                customAchievements: [],
+                timer: { remaining: 0, running: false },
+                background: null,
+                dailyGoal: 60,
+                studyNotes: "",
+                soundEnabled: true,
+                theme: "default", // Added theme preference
+            };
+
+            function key() {
+                return "gamified_study_" + currentUser;
+            }
+            function save() {
+                localStorage.setItem(key(), JSON.stringify(state));
+            }
+            function load() {
+                const raw = localStorage.getItem(key());
+                return raw ? JSON.parse(raw) : structuredClone(defaultState);
+            }
+
+            // Show random motivational quote
+            function showRandomQuote() {
+                const randomIndex = Math.floor(
+                    Math.random() * motivationalQuotes.length,
+                );
+                const quote = motivationalQuotes[randomIndex];
+                $("#quoteText").textContent = `"${quote.text}"`;
+                $("#quoteAuthor").textContent = `- ${quote.author}`;
+            }
+
+            // Update circular timer progress
+            function updateCircularTimer() {
+                const totalSeconds =
+                    state.timer.initial || state.timer.remaining;
+                if (totalSeconds > 0) {
+                    const progress =
+                        ((totalSeconds - state.timer.remaining) /
+                            totalSeconds) *
+                        100;
+                    $("#timerCircle").style.setProperty(
+                        "--progress",
+                        `${progress}%`,
+                    );
+                } else {
+                    $("#timerCircle").style.setProperty("--progress", "0%");
+                }
+            }
+
+            // Update daily goal progress
+            function updateGoalProgress() {
+                const goal = state.dailyGoal || 60;
+                const progress = Math.min(
+                    (state.todayMinutes / goal) * 100,
+                    100,
+                );
+                $("#goalProgress").style.width = `${progress}%`;
+                $("#goalPercent").textContent = `${Math.round(progress)}%`;
+            }
+
+            // Update real-time clock
+            function updateClock() {
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString();
+                $("#realTimeClock").textContent = timeStr;
+            }
+
+            // Theme switching functionality
+            function setTheme(themeName) {
+                // Remove all theme classes
+                document.body.className = "";
+
+                if (themeName === "light") {
+                    document.body.classList.add("light-theme");
+                    $("#themeToggle").textContent = "☀️";
+                } else {
+                    document.body.classList.add("theme-" + themeName);
+                    $("#themeToggle").textContent = "🌙";
+                }
+
+                state.theme = themeName;
+                save();
+            }
+
+            // Login functionality
+            $("#loginBtn").addEventListener("click", () => {
+                const u = $("#username").value.trim();
+                const p = $("#password").value.trim();
+                if (!u || !p) return alert("Enter both fields");
+                currentUser = u;
+                state = load();
+
+                // Switch pages with animation
+                $("#loginPage").classList.add("hidden");
+                $("#appPage").classList.add("active");
+
+                init();
+                showRandomQuote();
+                // Set the saved theme
+                setTheme(state.theme || "default");
+            });
+
+            // Guest login functionality
+            $("#guestBtn").addEventListener("click", () => {
+                currentUser = "guest";
+                state = load();
+
+                // Switch pages with animation
+                $("#loginPage").classList.add("hidden");
+                $("#appPage").classList.add("active");
+
+                init();
+                showRandomQuote();
+                // Set the saved theme
+                setTheme(state.theme || "default");
+            });
+
+            $("#logoutBtn").addEventListener("click", () => {
+                save();
+                currentUser = null;
+
+                // Switch back to login page with animation
+                $("#appPage").classList.remove("active");
+                $("#loginPage").classList.remove("hidden");
+            });
+
+            // Theme toggle
+            $("#themeToggle").addEventListener("click", () => {
+                if (document.body.classList.contains("light-theme")) {
+                    setTheme("default");
+                } else {
+                    setTheme("light");
+                }
+            });
+
+            // Theme options in dropdown
+            $$(".theme-option").forEach((option) => {
+                option.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    const theme = option.getAttribute("data-theme");
+                    setTheme(theme);
+                });
+            });
+
+            // Background upload
+            $("#bgUpload").addEventListener("change", (e) => {
+                const f = e.target.files[0];
+                if (!f) return;
+                const r = new FileReader();
+                r.onload = () => {
+                    document.body.style.backgroundImage = `url(${r.result})`;
+                    state.background = r.result;
+                    save();
+                };
+                r.readAsDataURL(f);
+            });
+
+            // Achievement functionality
+            $("#addAchBtn").addEventListener("click", () => {
+                const txt = $("#achText").value.trim();
+                if (!txt) return;
+                state.customAchievements.push({ label: txt, unlocked: false });
+                save();
+                renderAchievements();
+                $("#achText").value = "";
+            });
+
+            // Timer functionality
+            let timerInterval = null;
+
+            // Timer preset buttons
+            $$("button[data-preset]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const minutes = parseInt(btn.getAttribute("data-preset"));
+                    state.timer.remaining = minutes * 60;
+                    state.timer.initial = minutes * 60; // Store initial value for circular progress
+                    renderTimer();
+                    updateCircularTimer();
+                    $("#timerState").textContent = "Ready";
+                });
+            });
+
+            $("#setCustom").addEventListener("click", () => {
+                const minutes = parseInt($("#customMin").value);
+                if (isNaN(minutes) || minutes < 1) return;
+                state.timer.remaining = minutes * 60;
+                state.timer.initial = minutes * 60;
+                renderTimer();
+                updateCircularTimer();
+                $("#timerState").textContent = "Ready";
+            });
+
+            $("#start").addEventListener("click", () => {
+                if (state.timer.remaining <= 0) return;
+                state.timer.running = true;
+                save();
+                $("#timerState").textContent = "Focusing...";
+
+                if (timerInterval) clearInterval(timerInterval);
+                timerInterval = setInterval(() => {
+                    if (state.timer.running && state.timer.remaining > 0) {
+                        state.timer.remaining--;
+                        renderTimer();
+                        updateCircularTimer();
+
+                        // Update deep focus timer if active
+                        if (
+                            !$("#deepFocusOverlay").style.display ||
+                            $("#deepFocusOverlay").style.display === "none"
+                        ) {
+                            $("#deepFocusTimer").textContent = formatTime(
+                                state.timer.remaining,
+                            );
+                        }
+
+                        // Update PDF timer if active
+                        if ($("#pdfViewer").style.display === "flex") {
+                            $("#pdfTimer").textContent = formatTime(
+                                state.timer.remaining,
+                            );
+                        }
+
+                        if (state.timer.remaining === 0) {
+                            clearInterval(timerInterval);
+                            state.timer.running = false;
+                            $("#timerState").textContent = "Complete!";
+
+                            // Play completion sound if enabled
+                            if (state.soundEnabled) {
+                                const audio = new Audio(
+                                    "data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBStztvLNjVgoFREbVKLV6siFUisPBjB3pL2xq5VpNBsFDlqFjJ2ro5BnNBsFCCtUa4WQlIhrMxsFBRc8VX2FjIxrMxsFBQ8rU3B/goNtMRsFBQsiTGl2eXxqLxsFBQcZR2JwdHdpLhsFBQUVQl9ucnRqLBsFBQUSPllrb3FoKxsFBQUQO1ZpbG9nKhsFBQUOOFVnam1mKRsFBQUNNVRnamxlKBsFBQUMNFNnaWtkJxsFBQULM1JmaGpkJxsFBQULMlFlaGpkJxsFBQULMVBkaGpkJxsFBQULME9jaGpkJxsFBQULL05iaGpkJxsFBQULLk1haGpkJxsFBQULLkxgaGpkJxsFBQULLUtfaGpkJxsFBQULLUpfaGpkJxsFBQULLUleaGpkJxsFBQULLUheaGpkJxsFBQULLUdeaGpkJxsFBQULLUZdaGpkJxsFBQULLUVcaGpkJxsFBQULLURbaGpkJxsFBQULLUNaaGpkJxsFBQULLUJZaGpkJxsFBQULLUFYaGpkJxsFBQULLUBXaGpkJxsFBQULLT9WaGpkJxsFBQULLT5VaGpkJxsFBQULLT1UaGpkJxsFBQULLTxTaGpkJxsFBQULLTtSaGpkJxsFBQULLTpRaGpkJxsFBQULLTlQaGpkJxsFBQULLThPaGpkJxsFBQULLTdOaGpkJxsFBQULLTZNaGpkJxsFBQULLTVMaGpkJxsFBQULLTRLaGpkJxsFBQULLTNKaGpkJxsFBQULLTJJ",
+                                );
+                                audio.play();
+                            }
+
+                            if ($("#autoXP").checked) {
+                                addXP(25); // Award XP for completing a session
+                            }
+
+                            state.sessionsToday++;
+                            state.todayMinutes += state.timer.initial / 60;
+
+                            save();
+                            renderStats();
+                            updateGoalProgress();
+                        }
+                    }
+                }, 1000);
+            });
+
+            $("#pause").addEventListener("click", () => {
+                state.timer.running = false;
+                save();
+                $("#timerState").textContent = "Paused";
+            });
+
+            $("#reset").addEventListener("click", () => {
+                state.timer.running = false;
+                state.timer.remaining = 0;
+                save();
+                renderTimer();
+                updateCircularTimer();
+                $("#timerState").textContent = "Ready";
+            });
+
+            function formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+            }
+
+            // Task functionality
+            $("#addTask").addEventListener("click", () => {
+                const subject = $("#subject").value;
+                const category = $("#taskCategory").value;
+                const priority = $("#taskPriority").value;
+                const text = $("#taskText").value.trim();
+                const xp = parseInt($("#taskXP").value);
+
+                if (!text || isNaN(xp) || xp < 1) return;
+
+                state.tasks.push({
+                    subject,
+                    category,
+                    priority,
+                    text,
+                    xp,
+                    done: false,
+                });
+
+                save();
+                renderTasks();
+                $("#taskText").value = "";
+            });
+
+            $("#taskList").addEventListener("click", (e) => {
+                if (e.target.type === "checkbox") {
+                    const index = parseInt(e.target.getAttribute("data-i"));
+                    state.tasks[index].done = e.target.checked;
+
+                    if (e.target.checked) {
+                        addXP(state.tasks[index].xp);
+                        e.target.parentElement.classList.add("task-complete");
+                        setTimeout(() => {
+                            e.target.parentElement.style.opacity = "0.7";
+                            e.target.parentElement.classList.remove(
+                                "task-complete",
+                            );
+                        }, 500);
+
+                        // Check if this is the first completed task
+                        if (completedTasksCount() === 1) {
+                            state.achievements.firstTask = true;
+                            renderAchievements();
+                        }
+                    } else {
+                        e.target.parentElement.style.opacity = "1";
+                    }
+
+                    save();
+                }
+            });
+
+            // Deep Focus functionality
+            $("#deepFocusBtn").addEventListener("click", () => {
+                if (state.timer.remaining <= 0) {
+                    alert("Please set a timer first");
+                    return;
+                }
+
+                $("#deepFocusOverlay").style.display = "flex";
+                $("#deepFocusTimer").textContent = formatTime(
+                    state.timer.remaining,
+                );
+
+                // Find the first incomplete task to show
+                const incompleteTask = state.tasks.find((task) => !task.done);
+                if (incompleteTask) {
+                    $("#deepFocusTaskText").textContent =
+                        `${incompleteTask.subject}: ${incompleteTask.text}`;
+                } else {
+                    $("#deepFocusTaskText").textContent = "No pending tasks";
+                }
+            });
+
+            $("#deepFocusExit").addEventListener("click", () => {
+                $("#deepFocusOverlay").style.display = "none";
+            });
+
+            // Level up animation
+            $("#levelUpClose").addEventListener("click", () => {
+                $("#levelUp").classList.remove("show");
+            });
+
+            // Notes functionality
+            $("#saveNotes").addEventListener("click", () => {
+                state.studyNotes = $("#notesArea").value;
+                save();
+
+                // Show saved confirmation
+                $("#notesSaved").textContent = "Saved!";
+                setTimeout(() => {
+                    $("#notesSaved").textContent = "";
+                }, 2000);
+            });
+
+            // Sound toggle functionality
+            $("#soundToggle").addEventListener("change", () => {
+                state.soundEnabled = $("#soundToggle").checked;
+                save();
+            });
+
+            // Daily goal functionality
+            $("#dailyGoal").addEventListener("change", () => {
+                state.dailyGoal = parseInt($("#dailyGoal").value) || 60;
+                save();
+                updateGoalProgress();
+            });
+
+            // PDF Viewer functionality
+            $("#openPdfBtn").addEventListener("click", () => {
+                $("#pdfUpload").click();
+            });
+
+            $("#showPdfBtn").addEventListener("click", () => {
+                $("#pdfUpload").click();
+            });
+
+            $("#showPdfBtn2").addEventListener("click", () => {
+                $("#pdfUpload").click();
+            });
+
+            $("#pdfUpload").addEventListener("change", (e) => {
+                const file = e.target.files[0];
+                if (!file || file.type !== "application/pdf") {
+                    alert("Please select a PDF file");
+                    return;
+                }
+
+                const fileURL = URL.createObjectURL(file);
+                $("#pdfFrame").src = fileURL;
+                $("#pdfTitle").textContent = file.name;
+                $("#pdfViewer").style.display = "flex";
+
+                // Start timer if one is running
+                if (state.timer.running) {
+                    $("#pdfTimer").textContent = formatTime(
+                        state.timer.remaining,
+                    );
+                    $("#pdfTimer").style.display = "flex";
+                } else {
+                    $("#pdfTimer").style.display = "none";
+                }
+            });
+
+            $("#closePdf").addEventListener("click", () => {
+                $("#pdfViewer").style.display = "none";
+                $("#pdfFrame").src = "about:blank";
+            });
+
+            // Utility functions
+            function completedTasksCount() {
+                return state.tasks.filter((t) => t.done).length;
+            }
+
+            function addXP(amount) {
+                state.totalXP += amount;
+
+                // Calculate level based on XP (100 XP per level)
+                const newLevel = Math.floor(state.totalXP / 100) + 1;
+
+                if (newLevel > state.level) {
+                    state.level = newLevel;
+                    showLevelUp();
+                }
+
+                // Update streak
+                const today = new Date().toDateString();
+                if (state.lastActionDate !== today) {
+                    const yesterday = new Date();
+                    yesterday.setDate(yesterday.getDate() - 1);
+
+                    if (state.lastActionDate === yesterday.toDateString()) {
+                        state.streak++;
+                    } else if (state.lastActionDate !== today) {
+                        state.streak = 1;
+                    }
+
+                    state.lastActionDate = today;
+                }
+
+                // Show fire emoji for streaks of 3+ days
+                if (state.streak >= 3) {
+                    $("#streakFire").style.display = "inline-block";
+                } else {
+                    $("#streakFire").style.display = "none";
+                }
+
+                save();
+                renderStats();
+            }
+
+            function showLevelUp() {
+                $("#levelUpNumber").textContent = state.level;
+                $("#levelUp").classList.add("show");
+            }
+
+            function renderAchievements() {
+                const box = $("#badges");
+                box.innerHTML = "";
+
+                const ACH = [
+                    {
+                        id: "firstTask",
+                        label: "First Task",
+                        test: () => completedTasksCount() >= 1,
+                    },
+                    {
+                        id: "100min",
+                        label: "100 Minutes",
+                        test: () => state.todayMinutes >= 100,
+                    },
+                    {
+                        id: "lvl5",
+                        label: "Level 5",
+                        test: () => state.level >= 5,
+                    },
+                ];
+
+                ACH.forEach((a) => {
+                    if (a.test()) state.achievements[a.id] = true;
+                    const div = document.createElement("div");
+                    div.className = "badge";
+                    div.innerHTML = `${state.achievements[a.id] ? "🏅" : "🔒"} ${a.label}`;
+                    box.appendChild(div);
+                });
+
+                state.customAchievements.forEach((c) => {
+                    const div = document.createElement("div");
+                    div.className = "badge";
+                    div.innerHTML = `${c.unlocked ? "🏅" : "🔒"} ${c.label}`;
+                    box.appendChild(div);
+                });
+            }
+
+            function renderStats() {
+                $("#xp").textContent = state.totalXP;
+                $("#level").textContent = state.level;
+                $("#streak").textContent = state.streak;
+                $("#todayMin").textContent = state.todayMinutes;
+                $("#sessions").textContent = state.sessionsToday;
+
+                // Update XP progress bar
+                const xpForNextLevel = 100;
+                const xpInCurrentLevel = state.totalXP % 100;
+                const xpPercent = (xpInCurrentLevel / xpForNextLevel) * 100;
+                $("#xpBar").style.width = `${xpPercent}%`;
+                $("#xpToNext").textContent = xpForNextLevel - xpInCurrentLevel;
+
+                // Show fire emoji for streaks of 3+ days
+                if (state.streak >= 3) {
+                    $("#streakFire").style.display = "inline-block";
+                } else {
+                    $("#streakFire").style.display = "none";
+                }
+
+                // Update goal progress
+                updateGoalProgress();
+            }
+
+            function renderTasks() {
+                const list = $("#taskList");
+                list.innerHTML = "";
+                state.tasks.forEach((t, i) => {
+                    const d = document.createElement("div");
+                    d.className = `task ${t.priority} ${t.category}`;
+                    d.innerHTML = `
+          <input type='checkbox' ${t.done ? "checked" : ""} data-i='${i}'>
+          <span class='subject-tag'>${t.subject}</span>
+          <span style='flex:1'>${t.text}</span>
+          <span class='xp'>+${t.xp} XP</span>
+        `;
+                    if (t.done) d.style.opacity = "0.7";
+                    list.appendChild(d);
+                });
+            }
+
+            function renderTimer() {
+                const s = state.timer.remaining;
+                $("#timer").textContent = s ? formatTime(s) : "00:00";
+                $("#deepFocusTimer").textContent = formatTime(s);
+                updateCircularTimer();
+            }
+
+            function init() {
+                if (state.background)
+                    document.body.style.backgroundImage = `url(${state.background})`;
+                renderStats();
+                renderTasks();
+                renderAchievements();
+                renderTimer();
+
+                // Set daily goal value
+                $("#dailyGoal").value = state.dailyGoal || 60;
+                updateGoalProgress();
+
+                // Set notes values
+                $("#notesArea").value = state.studyNotes || "";
+
+                // Set sound toggle
+                $("#soundToggle").checked = state.soundEnabled !== false;
+
+                // Start clock
+                updateClock();
+                setInterval(updateClock, 1000);
+
+                // Set up export/import functionality
+                $("#exportBtn").addEventListener("click", () => {
+                    const dataStr = JSON.stringify(state);
+                    const dataUri =
+                        "data:application/json;charset=utf-8," +
+                        encodeURIComponent(dataStr);
+                    const exportFileDefaultName = `gamified-study-backup-${currentUser}.json`;
+
+                    const linkElement = document.createElement("a");
+                    linkElement.setAttribute("href", dataUri);
+                    linkElement.setAttribute("download", exportFileDefaultName);
+                    linkElement.click();
+                });
+
+                $("#importBtn").addEventListener("click", () => {
+                    $("#importFile").click();
+                });
+
+                $("#importFile").addEventListener("change", (e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            const importedState = JSON.parse(e.target.result);
+                            state = importedState;
+                            save();
+                            init();
+                            alert("Data imported successfully!");
+                        } catch (err) {
+                            alert("Error importing data: Invalid file format");
+                        }
+                    };
+                    reader.readAsText(file);
+                });
+
+                $("#clearBtn").addEventListener("click", () => {
+                    if (
+                        confirm(
+                            "Are you sure you want to reset all data? This cannot be undone.",
+                        )
+                    ) {
+                        state = structuredClone(defaultState);
+                        save();
+                        init();
+                    }
+                });
+            }
+        </script>
+    </body>
+</html>
